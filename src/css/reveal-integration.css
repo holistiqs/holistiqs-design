@@ -17,6 +17,17 @@
 
 .reveal .slides > section.slide {
   position: absolute; /* reveal stacks slides; never the deck-stage-era relative */
+  /* The slide is a fixed 1920x1080 canvas with padding INSIDE it (deck.css sets
+     width/height + .pad padding). Without a reset, sections default to content-box,
+     which pushes the padding outside the canvas and shifts every padded layout.
+     Border-box keeps the canvas exact and the padding inset — matching the
+     original deck-stage rendering. */
+  box-sizing: border-box;
+  /* deck.css declares --slide-pad-x/y on <deck-stage> (the removed harness) and
+     .slide.pad / .anchor read them. Without deck-stage they'd be undefined and
+     .slide.pad padding would collapse to 0. Re-home them onto the reveal slide. */
+  --slide-pad-x: 96px;
+  --slide-pad-y: 80px;
 }
 
 .reveal .slides > section.slide:not(.present) {
