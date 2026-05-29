@@ -62,6 +62,8 @@ test.describe('slide layout under reveal', () => {
     const m = await page.evaluate(() => {
       const s = document.querySelector('.reveal .slides > section.present')!;
       const cs = getComputedStyle(s);
+      const eb = s.querySelector('.eyebrow');
+      const ebX = eb ? Math.round(eb.getBoundingClientRect().left - s.getBoundingClientRect().left) : -1;
       return {
         isPad: s.classList.contains('pad'),
         boxSizing: cs.boxSizing,
@@ -69,6 +71,9 @@ test.describe('slide layout under reveal', () => {
         offsetH: (s as HTMLElement).offsetHeight,
         padLeft: cs.paddingLeft,
         padTop: cs.paddingTop,
+        textAlign: cs.textAlign,
+        ebX,
+        slideWidth: s.getBoundingClientRect().width,
       };
     });
 
@@ -78,5 +83,10 @@ test.describe('slide layout under reveal', () => {
     expect(m.offsetH).toBe(1080);
     expect(m.padLeft).toBe('96px'); // --slide-pad-x re-homed off the removed deck-stage
     expect(m.padTop).toBe('80px'); // --slide-pad-y
+    // Content is left-aligned, not centered by reveal's `.reveal .slides{text-align:center}`.
+    expect(m.textAlign).toBe('left');
+    // The eyebrow sits in the left padding zone, not pushed toward centre.
+    expect(m.ebX).toBeGreaterThanOrEqual(0);
+    expect(m.ebX).toBeLessThan(m.slideWidth * 0.25);
   });
 });

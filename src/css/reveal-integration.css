@@ -28,6 +28,10 @@
      .slide.pad padding would collapse to 0. Re-home them onto the reveal slide. */
   --slide-pad-x: 96px;
   --slide-pad-y: 80px;
+  /* reveal sets `text-align: center` on `.reveal .slides`; the HolistiQs design is
+     left-aligned, so naked .eyebrow / headings / paragraphs (those not inside a flex
+     container that ignores it) would otherwise centre. Reset to match the design. */
+  text-align: left;
 }
 
 .reveal .slides > section.slide:not(.present) {
