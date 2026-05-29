@@ -9,6 +9,18 @@ slides. Consumers (slide-deck repos) link **one CSS + one JS** from a CDN and wr
 `<section class="slide …">` markup; they ship **no** local css/js/fonts/logos. The design system
 itself (tokens, components, layout) comes from a claude-design handoff and is lifted **verbatim**.
 
+## Workflow — branches & PRs (IMPORTANT)
+
+**Never commit or push directly to `main`.** All changes go through a feature branch and a
+pull request, the same way the sibling `svpro` repo works:
+
+1. Branch off `main`: `git checkout -b <type>/<short-desc>` (e.g. `fix/slide-box-sizing`).
+2. Commit there, then `git push -u origin <branch>`.
+3. Open a PR: `gh pr create --fill`. CI (lint / typecheck / build / unit + e2e) runs on the PR.
+4. `main` is only ever updated by merging a green PR — no direct pushes, no force-pushes.
+
+Release (npm publish) is a manual `workflow_dispatch` run from `main` *after* the PR merges.
+
 ## Commands
 
 ```bash
@@ -62,8 +74,14 @@ Because `@layer holistiqs` outranks `@layer reveal`, those bare `.slide` rules o
 `section { position:absolute; display:none/block }` — which silently breaks the deck: every slide
 after the first falls into normal flow, off-screen and black. `reveal-integration.css` re-asserts
 reveal's stacking/show-hide on `section.slide` and restores the flex column **only on `.present`**
-(scoped to `@media screen` so `?print-pdf` still flattens each slide to its own page). If you ever
-re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec.ts` is the regression guard.
+(scoped to `@media screen` so `?print-pdf` still flattens each slide to its own page). It also
+restores two things `deck.css` assumed from the removed `deck-stage`: `box-sizing: border-box` on
+the slide (so the 1920×1080 canvas stays exact with `.pad` padding *inside* it, not content-box
+which pushes padding outside and shifts every padded layout), and the `--slide-pad-x/y` variables
+(declared on `<deck-stage>` in `deck.css`, undefined once it's gone → `.slide.pad` padding would
+collapse to 0). If you ever re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec.ts`
+is the regression guard (it asserts the active slide is an absolute, on-screen, 1920×1080 border-box
+canvas with 96/80 px padding).
 
 **Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
 `<div class="reveal"><div class="slides">`. Compose documented classes (see `styleguide/`). Leave

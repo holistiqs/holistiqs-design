@@ -47,4 +47,36 @@ test.describe('slide layout under reveal', () => {
       expect(probe.bottom).toBeGreaterThan(0);
     });
   }
+
+  // Box-model regression: deck.css sizes `.slide` as a fixed 1920x1080 canvas with
+  // `.pad` padding read from --slide-pad-x/y. Two ways this broke once deck-stage was
+  // dropped: (1) sections defaulted to content-box, pushing padding outside the canvas;
+  // (2) the pad vars (declared on <deck-stage>) became undefined, collapsing padding to 0.
+  // reveal-integration.css fixes both; this guards them on the in-repo sample deck.
+  test('padded slide is an exact 1920x1080 border-box canvas with inset padding', async ({ page }) => {
+    await page.goto('/examples/sample-deck/index.html');
+    await page.waitForSelector('.reveal.ready', { timeout: 10000 });
+    await page.evaluate(() => { location.hash = '#/1'; }); // slide 02 is `.slide pad`
+    await page.waitForTimeout(300);
+
+    const m = await page.evaluate(() => {
+      const s = document.querySelector('.reveal .slides > section.present')!;
+      const cs = getComputedStyle(s);
+      return {
+        isPad: s.classList.contains('pad'),
+        boxSizing: cs.boxSizing,
+        offsetW: (s as HTMLElement).offsetWidth,
+        offsetH: (s as HTMLElement).offsetHeight,
+        padLeft: cs.paddingLeft,
+        padTop: cs.paddingTop,
+      };
+    });
+
+    expect(m.isPad).toBe(true);
+    expect(m.boxSizing).toBe('border-box'); // canvas stays exact, padding inset
+    expect(m.offsetW).toBe(1920);
+    expect(m.offsetH).toBe(1080);
+    expect(m.padLeft).toBe('96px'); // --slide-pad-x re-homed off the removed deck-stage
+    expect(m.padTop).toBe('80px'); // --slide-pad-y
+  });
 });
