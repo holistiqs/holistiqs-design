@@ -1,0 +1,220 @@
+/* HolistiQs Design System — slide layout & utility layer
+   ------------------------------------------------------------------
+   Load order:  colors_and_type.css  (tokens, fonts, base elements)
+             →  deck.css             (components + module helpers)
+             →  layout.css           (this file: slide structure)
+
+   Goal: slides are CLASS-DRIVEN. All structural styling — column
+   splits, grids, head rhythm, section openers, anchored hero
+   content — lives here, so per-slide markup carries almost no inline
+   style. Anything here can still be overridden locally when a slide
+   genuinely needs a one-off.
+   ------------------------------------------------------------------ */
+
+/* ============================================================ */
+/* CONTENT REGION                                               */
+/* ============================================================ */
+
+/* The vertically-centred main region inside a padded slide.
+   Sits between .chrome-top and .chrome-bottom. */
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.slide-body.top      { justify-content: flex-start; }
+.slide-body.between  { justify-content: space-between; }
+.slide-body.end      { justify-content: flex-end; }
+
+/* ============================================================ */
+/* HEAD — eyebrow / kicker + title + lead, with built-in rhythm */
+/* ============================================================ */
+.slide-head { max-width: 1500px; }
+.slide-head > .eyebrow,
+.slide-head > .kicker      { margin-bottom: 28px; }
+.slide-head > .lead        { margin-top: 36px; }
+.slide-head > .title + .lead,
+.slide-head > .display + .lead { margin-top: 28px; }
+.slide-head.narrow         { max-width: 1100px; }
+
+/* ============================================================ */
+/* TWO-COLUMN SPLIT                                             */
+/* ============================================================ */
+.split {
+  display: grid;
+  grid-template-columns: var(--col-a, 1fr) var(--col-b, 1fr);
+  gap: var(--gap, 96px);
+  align-items: center;
+}
+.split.start  { align-items: start; }
+.split.end    { align-items: end; }
+/* common ratios — pick a modifier instead of an inline template */
+.split.wide-left  { --col-a: 1.15fr; --col-b: 0.85fr; }
+.split.wide-right { --col-a: 0.85fr; --col-b: 1.15fr; }
+.split.lead-left  { --col-a: 1.25fr; --col-b: 0.75fr; }
+.split.lead-right { --col-a: 0.75fr; --col-b: 1.25fr; }
+.split.tilt-left  { --col-a: 1.1fr;  --col-b: 0.9fr; }
+
+/* ============================================================ */
+/* EQUAL-COLUMN GRIDS                                           */
+/* ============================================================ */
+.cols   { display: grid; gap: var(--gap, 24px); }
+.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols.tight { --gap: 18px; }
+.cols.loose { --gap: 32px; }
+.cols.flush { --gap: 0; }
+.col-span-all { grid-column: 1 / -1; }
+
+/* ============================================================ */
+/* VERTICAL STACK with rhythm                                   */
+/* ============================================================ */
+.stack { display: flex; flex-direction: column; }
+.stack.gap-s  > * + * { margin-top: 14px; }
+.stack.gap-m  > * + * { margin-top: 22px; }
+.stack.gap-l  > * + * { margin-top: 44px; }
+
+/* chip / pill row */
+.chip-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ============================================================ */
+/* TOP-MARGIN RHYTHM UTILITIES                                  */
+/* (use sparingly — prefer .slide-head / .stack rhythm)         */
+/* ============================================================ */
+.mt-s   { margin-top: 28px; }
+.mt-m   { margin-top: 48px; }
+.mt-l   { margin-top: 64px; }
+.mt-xl  { margin-top: 88px; }
+
+/* ============================================================ */
+/* SECTION OPENER — giant step number + title                  */
+/* ============================================================ */
+/* layout A: step-num column beside a window/visual (slides 07/09/12) */
+.section-open {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 96px;
+  align-items: center;
+}
+.section-open .opener .kicker { margin-bottom: 18px; }
+.section-open .opener .lead   { margin-top: 32px; max-width: 540px; }
+.section-open .opener .step-num + * { margin-top: 24px; }
+
+/* layout B: oversized solid numeral inline with the title (slides 10/13) */
+.open-inline { display: flex; align-items: baseline; gap: 32px; }
+.open-inline .step-num.solid { font-size: 220px; }
+.open-inline .kicker + .title { margin-top: 12px; }
+
+/* ============================================================ */
+/* ABSOLUTE-ANCHORED HERO CONTENT (cover / result / closing)   */
+/* ============================================================ */
+.anchor      { position: absolute; z-index: 3; }
+.anchor.bl   { left: var(--slide-pad-x, 96px); bottom: 150px; }
+.anchor.tl   { left: var(--slide-pad-x, 96px); top: 200px; }
+.anchor.max  { max-width: 1200px; }
+.anchor.wide { max-width: 1500px; }
+
+/* decorative giant outlined numeral behind a result slide */
+.ghost-numeral {
+  position: absolute;
+  right: -60px;
+  top: 120px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 720px;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(0,199,200,0.18);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* concentric decorative rings (closing) */
+.ring        { position: absolute; border-radius: 50%; border: 1px solid rgba(0,199,200,0.12); pointer-events: none; }
+.ring.faint  { border-color: rgba(0,199,200,0.08); }
+.ring.orange { border-color: rgba(253,121,51,0.10); }
+
+/* ============================================================ */
+/* CONTACT BLOCK (closing)                                      */
+/* ============================================================ */
+.contact { display: flex; align-items: center; gap: 32px; }
+.contact .name { font-family: var(--font-display); font-size: 32px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+.contact .role { font-family: var(--font-sans); font-size: 18px; color: var(--primary); margin-top: 4px; }
+.contact .links { display: flex; gap: 24px; margin-top: 14px; font-family: var(--font-mono); font-size: 14px; color: var(--muted-foreground); letter-spacing: 0.04em; }
+.contact .links .sep { color: var(--border); }
+
+/* ============================================================ */
+/* RESULT / EMPHASIS STRIPS                                     */
+/* ============================================================ */
+/* small teal strip under a comparison column */
+.result-strip {
+  padding: 18px 24px;
+  border-radius: 8px;
+  background: rgba(0,199,200,0.08);
+  border-left: 3px solid var(--primary);
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--primary);
+}
+
+/* big-glyph feature row (a → statement) */
+.feature-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 36px 48px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(0,199,200,0.06), transparent);
+}
+.feature-row .glyph { font-family: var(--font-display); font-size: 80px; font-weight: 700; color: var(--primary); line-height: 1; letter-spacing: -0.04em; flex-shrink: 0; }
+.feature-row p { font-family: var(--font-display); font-size: 32px; font-weight: 500; color: var(--foreground); max-width: 1200px; line-height: 1.3; letter-spacing: -0.01em; margin: 0; }
+
+/* ============================================================ */
+/* WINDOW FOOTER METRIC (side-by-side viz)                     */
+/* ============================================================ */
+.window-foot { padding: 18px 28px; border-top: 1px solid var(--border); display: flex; align-items: baseline; gap: 16px; }
+.window-foot.teal { border-top-color: rgba(0,199,200,0.3); }
+.window-foot .k { font-family: var(--font-mono); font-size: 13px; color: var(--muted-foreground); letter-spacing: 0.1em; text-transform: uppercase; }
+.window-foot .v { font-family: var(--font-display); font-size: 42px; font-weight: 600; letter-spacing: -0.02em; }
+.window-foot .v.teal  { color: var(--primary); }
+.window-foot .v.muted { color: var(--muted-foreground); }
+
+/* fill the body of a .window with a padded visual */
+.window .fill { flex: 1; padding: 28px; }
+.window.stretch { display: flex; flex-direction: column; }
+
+/* ============================================================ */
+/* MENTAL-MODEL CARD HEADER (numbered step cards)              */
+/* ============================================================ */
+.mm-head { display: flex; align-items: baseline; justify-content: space-between; }
+.mm-head .lbl { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.18em; color: var(--primary); text-transform: uppercase; }
+.card.orange .mm-head .lbl { color: var(--hq-orange-500); }
+.mm-head .ord { font-family: var(--font-display); font-size: 72px; line-height: 1; color: rgba(0,199,200,0.18); font-weight: 700; }
+.card.orange .mm-head .ord { color: rgba(253,121,51,0.18); }
+.mm-title { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; color: var(--foreground); }
+
+/* numbered-card layout helper */
+.card.flow { display: flex; flex-direction: column; gap: 22px; }
+
+/* ============================================================ */
+/* RACK-CELL GRID (utilization viz)                            */
+/* ============================================================ */
+.rack-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--rg-cols, 8), 1fr);
+  gap: var(--rg-gap, 8px);
+  height: 100%;
+}
+.rack-grid.rows { grid-auto-rows: 1fr; }
+
+/* ============================================================ */
+/* CAPTIONED FOOTNOTE (rule under a step grid)                  */
+/* ============================================================ */
+.footnote { display: flex; align-items: center; gap: 20px; }
+.footnote .rule { display: inline-block; width: 80px; height: 1px; background: var(--border); flex-shrink: 0; }
+.footnote p { font-size: 19px; color: var(--muted-foreground); max-width: 800px; margin: 0; }

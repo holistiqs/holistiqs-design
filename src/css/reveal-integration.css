@@ -1,0 +1,39 @@
+/* HolistiQs Design System — reveal.js integration layer
+   ------------------------------------------------------------------
+   deck.css predates reveal.js: it styles `.slide` as a self-positioned
+   1920x1080 canvas (`position: relative; display: flex`). Under reveal the
+   `<section class="slide">` IS the reveal slide, and reveal must own:
+     - stacking      → `position: absolute` (slides overlay, not flow)
+     - show / hide   → `display: none` on inactive, shown on the active slide
+   Because our theme is concatenated into a higher `@layer` than reveal's core
+   CSS, the bare `.slide` rules would win and break reveal's layout (every slide
+   after the first ends up in normal flow, off-screen). Re-assert reveal's model
+   here — and keep `.slide` a flex canvas *only while it is the active slide*, so
+   the chrome / slide-body layout still works.
+
+   No `!important`: reveal's print stylesheet (`?print-pdf`) uses `!important`
+   to lay every slide out as its own page, and must keep winning over these.
+   ------------------------------------------------------------------ */
+
+.reveal .slides > section.slide {
+  position: absolute; /* reveal stacks slides; never the deck-stage-era relative */
+}
+
+.reveal .slides > section.slide:not(.present) {
+  display: none; /* respect reveal's show/hide so only the active slide renders */
+}
+
+@media screen {
+  .reveal .slides > section.slide.present {
+    /* reveal sets display:block inline on the active slide; !important restores our
+       flex column so .slide-body can flex:1 and vertically centre its content.
+       Scoped to screen so reveal's @media print (display:block !important, one page
+       per slide) keeps winning for ?print-pdf export. */
+    display: flex !important;
+  }
+}
+
+/* The dark stage should fill the letterbox around the scaled canvas too. */
+.reveal-viewport {
+  background: var(--background);
+}

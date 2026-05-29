@@ -1,0 +1,39 @@
+{
+  "name": "@holistiqs/deck",
+  "version": "0.0.0",
+  "description": "HolistiQs design-system presentation module on reveal.js (CSS + JS).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": "22.x" },
+  "files": ["dist"],
+  "exports": {
+    "./holistiqs-deck.css": "./dist/holistiqs-deck.css",
+    "./holistiqs-deck.js": "./dist/holistiqs-deck.js",
+    "./dist/*": "./dist/*"
+  },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "node build/build-css.mjs && node build/build-js.mjs",
+    "build:css": "node build/build-css.mjs",
+    "build:js": "node build/build-js.mjs",
+    "dev": "node build/serve.mjs 4173 .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test:unit": "node --test \"test/unit/*.mjs\"",
+    "test:e2e": "playwright test",
+    "test": "node --test \"test/unit/*.mjs\" && playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.18.0",
+    "@playwright/test": "1.60.0",
+    "@types/node": "22.10.2",
+    "esbuild": "0.25.0",
+    "eslint": "9.18.0",
+    "globals": "15.14.0",
+    "prettier": "3.4.2",
+    "reveal.js": "6.0.1",
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.20.0"
+  }
+}

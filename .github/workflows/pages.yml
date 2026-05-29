@@ -1,0 +1,29 @@
+name: Pages
+# Manual-only for now: GitHub Pages isn't enabled on this (private) repo yet, so an
+# automatic push trigger would fail on every commit. Re-add `push: { branches: [main] }`
+# once Pages is enabled (Settings → Pages → Source: GitHub Actions).
+on:
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'pnpm' }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r dist examples styleguide _site/
+          cp docs/site-index.html _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

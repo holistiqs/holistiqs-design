@@ -1,0 +1,59 @@
+name: Release
+on: { workflow_dispatch: }
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Semantic version
+        id: semver
+        uses: PaulHatch/semantic-version@v6.0.2
+        with:
+          version_format: '${major}.${minor}.${patch}'
+          major_pattern: '/(MAJOR)/'
+          minor_pattern: '/(MINOR)/'
+
+      - name: Fail if tag already exists (idempotency guard)
+        run: |
+          if git rev-parse "v${{ steps.semver.outputs.version }}" >/dev/null 2>&1; then
+            echo "Tag v${{ steps.semver.outputs.version }} already exists — nothing to release."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'pnpm', registry-url: 'https://registry.npmjs.org' }
+
+      - run: pnpm install --frozen-lockfile
+      - name: Set version
+        run: npm version "${{ steps.semver.outputs.version }}" --no-git-tag-version --allow-same-version
+      - run: pnpm lint && pnpm typecheck && pnpm build
+      - run: node --test "test/unit/*.mjs"
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+      - name: Publish to npm
+        run: npm publish
+        env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
+
+      - name: Tag + GitHub Release
+        run: |
+          git tag "v${{ steps.semver.outputs.version }}"
+          git push origin "v${{ steps.semver.outputs.version }}"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 'v${{ steps.semver.outputs.version }}'
+          generate_release_notes: true
+
+      - name: Verify jsDelivr serves the published version
+        run: |
+          V="${{ steps.semver.outputs.version }}"
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://cdn.jsdelivr.net/npm/@holistiqs/deck@${V}/dist/holistiqs-deck.css")
+            if [ "$code" = "200" ]; then echo "jsDelivr 200"; exit 0; fi
+            echo "attempt $i: $code — waiting"; sleep 15
+          done
+          echo "jsDelivr did not serve @${V} in time"; exit 1

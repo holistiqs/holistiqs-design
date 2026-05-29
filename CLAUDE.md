@@ -1,0 +1,90 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+`@holistiqs/deck` — a packaged **reveal.js theme + init layer** that renders HolistiQs-branded
+slides. Consumers (slide-deck repos) link **one CSS + one JS** from a CDN and write
+`<section class="slide …">` markup; they ship **no** local css/js/fonts/logos. The design system
+itself (tokens, components, layout) comes from a claude-design handoff and is lifted **verbatim**.
+
+## Commands
+
+```bash
+pnpm install                       # deps (reveal.js, esbuild, typescript, playwright…)
+pnpm build                         # build:css then build:js → dist/ (run this, not the parts)
+pnpm dev                           # static server → http://localhost:4173
+pnpm typecheck                     # tsc --noEmit
+pnpm lint                          # eslint
+pnpm test:unit                     # node --test "test/unit/*.mjs"  (page-number + token fidelity)
+pnpm test:e2e                      # playwright (boots a webServer via build/serve.mjs)
+pnpm test                          # unit then e2e
+
+# single tests
+node --test test/unit/tokens.test.mjs
+pnpm exec playwright test test/e2e/layout.spec.ts
+
+# e2e needs a browser: Windows → `pnpm exec playwright install chromium`;
+# CI/Linux → `pnpm exec playwright install --with-deps chromium`. Run `pnpm build` before e2e.
+```
+
+**Build gotcha:** `build:css` does `rmSync(dist)` before writing, which also deletes
+`dist/holistiqs-deck.js`. Always run the full `pnpm build` (css → js). Running `build:css` alone
+leaves a JS-less dist and the deck won't boot.
+
+## Architecture
+
+**Engine — reveal.js, bundled.** `src/ts/index.ts` exposes the global `HolistiQsDeck.init(opts?)`
+which configures reveal with the brand defaults (`width:1920, height:1080, margin:0, center:false,
+transition:'none', controls:true, progress:false, hash:true`), registers the bundled `RevealNotes`
+plugin + our `page-number` plugin, and calls `lucide.createIcons()`. esbuild (`build/build-js.mjs`)
+bundles reveal.js **into** `dist/holistiqs-deck.js` (IIFE, global `HolistiQsDeck`) so a consuming
+deck pins **one** version. `init(opts)` accepts `{ reveal, plugins, lucide }` and returns the Reveal
+instance. lucide is loaded by the consumer as a separate pinned CDN `<script>` (deliberately not
+bundled — it's a decoupled icon provider).
+
+**CSS — plain CSS, concatenated, layered.** `build/build-css.mjs` concatenates reveal's *compiled*
+`reset.css` + `reveal.css` (wrapped in `@layer reveal`) with our four theme files (wrapped in
+`@layer holistiqs`) into one `dist/holistiqs-deck.css`, declared `@layer reveal, holistiqs;`. Theme
+order: `tokens.css` → `components.css` → `layout.css` → `reveal-integration.css`. Override model: a
+consumer's own (unlayered) stylesheet beats everything, and any design token can be overridden by
+redeclaring its CSS custom property. The e2e `override.spec.ts` guards this contract.
+
+**`src/css/{tokens,components,layout}.css` are lifted VERBATIM** from the design handoff
+(`.design-source/…/design_handoff_revealjs_deck/`, which is gitignored — fetch it from the
+claude-design URL as a gzip tarball if you need it again). Keep token values byte-faithful;
+`test/unit/tokens.test.mjs` guards them against the authoritative hex values.
+
+**`src/css/reveal-integration.css` — do not delete.** The verbatim `deck.css` styles `.slide` in the
+pre-reveal "deck-stage" style (`position: relative; display: flex; width:1920px; height:1080px`).
+Because `@layer holistiqs` outranks `@layer reveal`, those bare `.slide` rules override reveal's
+`section { position:absolute; display:none/block }` — which silently breaks the deck: every slide
+after the first falls into normal flow, off-screen and black. `reveal-integration.css` re-asserts
+reveal's stacking/show-hide on `section.slide` and restores the flex column **only on `.present`**
+(scoped to `@media screen` so `?print-pdf` still flattens each slide to its own page). If you ever
+re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec.ts` is the regression guard.
+
+**Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
+`<div class="reveal"><div class="slides">`. Compose documented classes (see `styleguide/`). Leave
+`<div class="pages"></div>` empty — the page-number plugin fills it on `ready`. Canonical examples:
+`examples/sample-deck/index.html` (22 archetypes, also the e2e fixture) and `styleguide/index.html`.
+
+## Distribution & release
+
+Published to **public npm** as `@holistiqs/deck` and consumed via **jsDelivr**
+(`cdn.jsdelivr.net/npm/@holistiqs/deck@<ver>/dist/…`) — consumers only ever use a CDN URL. Release is
+`.github/workflows/release.yml` (`workflow_dispatch`): `PaulHatch/semantic-version@v6` computes the
+version from commit messages (`MAJOR`/`MINOR` markers; else patch), builds, runs all tests, publishes
+to npm, tags + creates a GitHub Release, then verifies the jsDelivr URL is live. **Requires** a repo
+secret `NPM_TOKEN` and a public `@holistiqs` npm org (owner setup). `ci.yml` runs lint/typecheck/
+build/unit/e2e on push+PR. `pages.yml` deploys the sample deck + style guide + docs landing to GitHub
+Pages (needs Pages enabled, source = GitHub Actions).
+
+## Conventions
+
+- Node 22, pnpm 10. First-party JS is TypeScript in `src/ts/`; build output is `dist/` (gitignored,
+  produced in CI / published to npm — never commit it).
+- Brand voice (for any real copy): German (Austrian) primary, English tech terms kept; sentence case
+  headings; **no emoji, no exclamation marks, no layout gradients**; single teal accent (`#00c7c8`),
+  orange (`#fd7933`) used sparingly. Full guide in the handoff `README-brand.md`.
