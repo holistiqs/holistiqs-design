@@ -79,9 +79,11 @@ restores two things `deck.css` assumed from the removed `deck-stage`: `box-sizin
 the slide (so the 1920×1080 canvas stays exact with `.pad` padding *inside* it, not content-box
 which pushes padding outside and shifts every padded layout), and the `--slide-pad-x/y` variables
 (declared on `<deck-stage>` in `deck.css`, undefined once it's gone → `.slide.pad` padding would
-collapse to 0). If you ever re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec.ts`
-is the regression guard (it asserts the active slide is an absolute, on-screen, 1920×1080 border-box
-canvas with 96/80 px padding).
+collapse to 0); and `text-align: left`, because reveal sets `text-align: center` on `.reveal .slides`
+but the HolistiQs design is left-aligned (bare eyebrows/headings/paragraphs would otherwise centre).
+If you ever re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec.ts` is the regression
+guard (it asserts the active slide is an absolute, on-screen, 1920×1080 border-box canvas with
+96/80 px padding and left-aligned content).
 
 **Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
 `<div class="reveal"><div class="slides">`. Compose documented classes (see `styleguide/`). Leave
