@@ -731,3 +731,158 @@ image-slot {
   transform: translateY(0);
   pointer-events: auto;
 }
+
+/* ===== generic slide primitives (standardized across tag1 + tag2 decks) ===== */
+
+/* ---------- cover ambient glow ----------
+   Full-bleed decorative radial overlay for cover slides. Use as a sibling
+   <div class="cover-glow"></div> inside the slide. The second accent defaults to
+   a faint orange; override with --cover-glow-2 (e.g. a blue wash). */
+.cover-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 50% at 18% 60%, rgba(0, 199, 200, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 35% at 88% 28%, var(--cover-glow-2, rgba(253, 121, 51, 0.06)) 0%, transparent 55%);
+}
+
+/* ---------- recap rail (stepped cover timeline) ----------
+   Horizontal ruled rail of N equal steps; each step has a glowing dot, a mono
+   label (.when) and a display sub-label (.what). Columns via --rail-cols
+   (default 3). Add .orange for the secondary accent. */
+.recap-rail {
+  display: grid;
+  grid-template-columns: repeat(var(--rail-cols, 3), 1fr);
+  border-top: 1px solid var(--border);
+  margin-top: 52px;
+  max-width: 1500px;
+}
+.recap-rail .step {
+  position: relative;
+  padding: 24px 28px 8px;
+  border-right: 1px solid var(--border);
+}
+.recap-rail .step:last-child {
+  border-right: 0;
+}
+.recap-rail .step::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 28px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rail-accent, var(--primary));
+  box-shadow: 0 0 12px var(--rail-accent, var(--primary));
+}
+.recap-rail .when {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rail-accent, var(--primary));
+}
+.recap-rail .what {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+.recap-rail.orange {
+  --rail-accent: var(--hq-orange-500);
+}
+
+/* ---------- checklist row (ruled badge + title + optional aside) ----------
+   The most common row pattern across decks: a border-top ruled grid row with a
+   leading badge (a .num display number or a .check circle), a .title + .desc main
+   column, and an optional trailing .aside. Wrap rows in .checklist. Badge column
+   width via --badge-w (default 80px). Add .has-aside for a 3-column row. */
+.checklist {
+  display: flex;
+  flex-direction: column;
+}
+.checklist-row {
+  display: grid;
+  grid-template-columns: var(--badge-w, 80px) 1fr;
+  gap: 26px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.checklist-row.has-aside {
+  grid-template-columns: var(--badge-w, 80px) 1fr auto;
+}
+.checklist .checklist-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.checklist-row .check {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--hq-ink-400);
+}
+.checklist-row .num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.checklist-row .title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+.checklist-row .desc {
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  color: var(--muted-foreground);
+}
+.checklist-row .aside {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+/* ---------- card modifiers ----------
+   Gradient-tinted card (teal by default, .orange for the warm variant). */
+.card.tint {
+  background: linear-gradient(160deg, rgba(0, 199, 200, 0.07), var(--card));
+  border-color: rgba(0, 199, 200, 0.32);
+}
+.card.tint.orange {
+  background: linear-gradient(160deg, rgba(253, 121, 51, 0.07), var(--card));
+  border-color: rgba(253, 121, 51, 0.32);
+}
+/* 4px top-accent border (replaces the repeated ::before / inline-style hack). */
+.card.accent-top {
+  border-top: 4px solid var(--primary);
+}
+.card.accent-top.orange {
+  border-top-color: var(--hq-orange-500);
+}
+
+/* ---------- callout modifier ----------
+   Dashed all-round variant (drops the solid left rule); inherits .orange tint. */
+.callout.dashed {
+  border: 1px dashed var(--border);
+  background: rgba(255, 255, 255, 0.015);
+}
+.callout.dashed.orange {
+  border-color: rgba(253, 121, 51, 0.4);
+  background: rgba(253, 121, 51, 0.04);
+}

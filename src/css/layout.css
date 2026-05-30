@@ -64,6 +64,7 @@
 .cols-2 { grid-template-columns: repeat(2, 1fr); }
 .cols-3 { grid-template-columns: repeat(3, 1fr); }
 .cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-5 { grid-template-columns: repeat(5, 1fr); }
 .cols.tight { --gap: 18px; }
 .cols.loose { --gap: 32px; }
 .cols.flush { --gap: 0; }

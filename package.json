@@ -14,9 +14,10 @@
   },
   "publishConfig": { "access": "public" },
   "scripts": {
-    "build": "node build/build-css.mjs && node build/build-js.mjs",
+    "build": "node build/build-css.mjs && node build/build-js.mjs && node build/build-docs.mjs",
     "build:css": "node build/build-css.mjs",
     "build:js": "node build/build-js.mjs",
+    "build:docs": "node build/build-docs.mjs",
     "dev": "node build/serve.mjs 4173 .",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
