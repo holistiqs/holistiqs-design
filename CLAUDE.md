@@ -86,9 +86,10 @@ guard (it asserts the active slide is an absolute, on-screen, 1920×1080 border-
 96/80 px padding and left-aligned content).
 
 **Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
-`<div class="reveal"><div class="slides">`. Compose documented classes (see `styleguide/`). Leave
+`<div class="reveal"><div class="slides">`. Compose documented classes (see `MANUAL.md`). Leave
 `<div class="pages"></div>` empty — the page-number plugin fills it on `ready`. Canonical examples:
-`examples/sample-deck/index.html` (22 archetypes, also the e2e fixture) and `styleguide/index.html`.
+`examples/sample-deck/index.html` (22 archetypes), `examples/components/index.html` (primitives
+showcase, no local CSS), and `styleguide/index.html` — all also serve as e2e fixtures.
 
 ## Distribution & release
 
@@ -98,8 +99,17 @@ Published to **public npm** as `@holistiqs/deck` and consumed via **jsDelivr**
 version from commit messages (`MAJOR`/`MINOR` markers; else patch), builds, runs all tests, publishes
 to npm, tags + creates a GitHub Release, then verifies the jsDelivr URL is live. **Requires** a repo
 secret `NPM_TOKEN` and a public `@holistiqs` npm org (owner setup). `ci.yml` runs lint/typecheck/
-build/unit/e2e on push+PR. `pages.yml` deploys the sample deck + style guide + docs landing to GitHub
-Pages (needs Pages enabled, source = GitHub Actions).
+build/unit/e2e on push+PR. No GitHub Pages: the machine-readable manual is bundled and served from
+the CDN, so a separate hosted docs site isn't needed; preview the example decks locally with
+`pnpm dev`.
+
+## Authoring manual
+
+The authoring vocabulary is documented in `MANUAL.md` + `manual.json` (repo root). The `build:docs`
+step stamps the version and ships both into `dist/`, so they're published to npm and fetchable at
+`cdn.jsdelivr.net/npm/@holistiqs/deck@<ver>/dist/{MANUAL.md,manual.json}` — the entry point for an
+agent building slides in a consuming repo. `examples/components/index.html` is the components
+showcase (every primitive, **no local CSS**); keep it and the manual in sync when adding classes.
 
 ## Conventions
 

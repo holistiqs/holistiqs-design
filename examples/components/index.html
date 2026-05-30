@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HolistiQs — Components Showcase</title>
+<link rel="icon" href="../../dist/assets/favicon.ico">
+<link rel="stylesheet" href="../../dist/holistiqs-deck.css">
+<!-- No local style block: every slide composes documented library classes only. -->
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 01 · Cover — cover-glow + recap-rail -->
+<section class="slide pad" data-screen-label="01 Cover">
+  <div class="cover-glow"></div>
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>Components Showcase</span></div>
+  </div>
+
+  <div class="slide-body">
+    <span class="eyebrow">Design system</span>
+    <h1 class="display">Compose slides<br><span class="accent">from the library.</span></h1>
+    <p class="lead">Every slide in this deck uses only documented classes — there is no local CSS.</p>
+  </div>
+
+  <div class="recap-rail" style="--rail-cols: 3;">
+    <div class="step"><div class="when">01</div><div class="what">Cover &amp; glow</div></div>
+    <div class="step"><div class="when">02</div><div class="what">Checklist rows</div></div>
+    <div class="step"><div class="when">03</div><div class="what">Cards &amp; callouts</div></div>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+<!-- 02 · Checklist — .checklist + .checklist-row (.num / .check / .has-aside) -->
+<section class="slide pad bg-grid" data-screen-label="02 Checklist">
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>checklist-row</span></div>
+  </div>
+
+  <div class="slide-body">
+    <div class="slide-head">
+      <span class="eyebrow">Ruled rows</span>
+      <h2 class="title">A checklist <span class="accent">composes</span> badge, title, aside.</h2>
+    </div>
+    <div class="checklist mt-l">
+      <div class="checklist-row"><span class="num">01</span><div><div class="title">Numbered row</div><div class="desc">A display number badge on the left, title and description on the right.</div></div></div>
+      <div class="checklist-row"><span class="check"></span><div><div class="title">Check row</div><div class="desc">Swap the number for an empty circle to read as a checklist item.</div></div></div>
+      <div class="checklist-row has-aside" style="--badge-w: 40px;"><span class="check"></span><div><div class="title">Row with an aside</div><div class="desc">Add a trailing metadata column with <code>.has-aside</code>.</div></div><span class="aside">~12 min</span></div>
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+<!-- 03 · Card modifiers — .card.accent-top / .card.tint (+ .orange) -->
+<section class="slide pad bg-mesh" data-screen-label="03 Cards">
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>card modifiers</span></div>
+  </div>
+
+  <div class="slide-body">
+    <div class="slide-head">
+      <span class="eyebrow">Cards</span>
+      <h2 class="title">Modifiers, not new cards.</h2>
+    </div>
+    <div class="cols cols-3 mt-l">
+      <div class="card accent-top"><div class="num">ACCENT · TOP</div><h4>Top accent border</h4><p>A 4px primary top border via <code>.card.accent-top</code>.</p></div>
+      <div class="card tint"><div class="num">TINT</div><h4>Tinted card</h4><p>A teal gradient wash via <code>.card.tint</code>.</p></div>
+      <div class="card tint orange"><div class="num">TINT · ORANGE</div><h4>Warm tint</h4><p>The orange variant via <code>.card.tint.orange</code>.</p></div>
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+<!-- 04 · Quote wall — .cols-5 of plain cards -->
+<section class="slide pad bg-mesh" data-screen-label="04 Quote wall">
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>cols-5</span></div>
+  </div>
+
+  <div class="slide-body">
+    <div class="slide-head">
+      <span class="eyebrow">Voices</span>
+      <h2 class="title" style="font-size: 60px;">Five-up walls use <span class="accent">.cols-5</span>.</h2>
+    </div>
+    <div class="cols cols-5 tight mt-l">
+      <div class="card"><p>A short quote that fits a narrow column.</p><div class="num mt-s">NAME · ROLE</div></div>
+      <div class="card"><p>Another voice, kept to one or two lines.</p><div class="num mt-s">NAME · ROLE</div></div>
+      <div class="card"><p>Compose a card with a paragraph and a label.</p><div class="num mt-s">NAME · ROLE</div></div>
+      <div class="card"><p>No bespoke quote-card primitive needed.</p><div class="num mt-s">NAME · ROLE</div></div>
+      <div class="card"><p>Five equal columns, library classes only.</p><div class="num mt-s">NAME · ROLE</div></div>
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+<!-- 05 · Callouts — .callout variants incl. .dashed -->
+<section class="slide pad bg-grid" data-screen-label="05 Callouts">
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>callout variants</span></div>
+  </div>
+
+  <div class="slide-body">
+    <div class="slide-head">
+      <span class="eyebrow">Callouts</span>
+      <h2 class="title">One component, four reads.</h2>
+    </div>
+    <div class="stack gap-m mt-l">
+      <div class="callout"><p>Default callout — a teal left rule.</p></div>
+      <div class="callout orange"><p>The <code>.orange</code> secondary accent.</p></div>
+      <div class="callout boxed"><p>The <code>.boxed</code> bordered variant.</p></div>
+      <div class="callout dashed orange"><p>The <code>.dashed.orange</code> variant — a soft prompt or open question.</p></div>
+    </div>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+<!-- 06 · Closing — cover-glow + display -->
+<section class="slide pad" data-screen-label="06 Closing">
+  <div class="cover-glow" style="--cover-glow-2: rgba(75, 101, 217, 0.07);"></div>
+  <div class="chrome-top">
+    <div class="brand"><img src="../../dist/assets/logo-color.png" alt="HolistiQs"></div>
+    <div class="meta"><span class="dot"></span><span>Closing</span></div>
+  </div>
+
+  <div class="slide-body">
+    <h1 class="display"><span class="accent">Read the manual,</span><br>build the deck.</h1>
+    <p class="lead">See <code>MANUAL.md</code> for the full class vocabulary and slide archetypes.</p>
+  </div>
+
+  <div class="chrome-bottom">
+    <div class="left"><span class="bar"></span><span>HolistiQs · Engineering meets AI</span></div>
+    <div class="pages"></div>
+  </div>
+</section>
+
+</div></div>
+
+<script src="../../dist/holistiqs-deck.js"></script>
+<script>HolistiQsDeck.init();</script>
+</body>
+</html>
