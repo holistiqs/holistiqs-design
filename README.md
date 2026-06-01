@@ -4,8 +4,11 @@
 > `@holistiqs/deck`. An agent can read this file and compose a full deck by
 > combining the documented classes — **without writing local CSS**.
 >
-> In published copies the CDN URLs below are pinned to the release version.
-> A structured index of the same information is in `manual.json` (next to this file).
+> This README is the manual: read it on npm, or fetch it directly at
+> `https://cdn.jsdelivr.net/npm/@holistiqs/deck@VERSION/README.md`. In published
+> copies the CDN URLs below are pinned to the release version. A structured
+> (machine-readable) index of the same information is at
+> `https://cdn.jsdelivr.net/npm/@holistiqs/deck@VERSION/dist/manual.json`.
 
 ## 1. Consume it
 
