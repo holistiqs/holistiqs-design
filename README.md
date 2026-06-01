@@ -257,3 +257,9 @@ own `<style>` and scoped to that slide. Everything else composes the classes abo
 - **Sample deck** (22 archetypes): `examples/sample-deck/index.html`
 - **Style guide** (full catalogue): `styleguide/index.html`
 - Brand & voice: the design handoff `README-brand.md`.
+
+## License
+
+MIT © HolistiQs GmbH. The published bundle redistributes **reveal.js** (MIT) and
+the **Sora**, **Inter** and **Geist Mono** web fonts (SIL Open Font License 1.1);
+their notices are in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
