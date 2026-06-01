@@ -120,6 +120,13 @@ dirties the committed README. **Requires** a repo secret `NPM_TOKEN` and a publi
 the package README + bundled `manual.json`, served from the CDN, so a separate hosted docs site isn't
 needed; preview the example decks locally with `pnpm dev`.
 
+**Licensing.** The project is **MIT** (`LICENSE`, © HolistiQs GmbH). Because `dist/` redistributes
+third parties — reveal.js (MIT, bundled into the JS + CSS) and the Sora / Inter / Geist Mono fonts
+(SIL OFL 1.1, in `dist/fonts/`) — their notices are reproduced in `THIRD_PARTY_LICENSES.md`, which is
+published with the package (`files` includes it; npm always ships `LICENSE`). lucide is not bundled
+(consumers load it from its own CDN), so it carries no notice here. If you add or swap a bundled
+dependency or font, update `THIRD_PARTY_LICENSES.md` to match.
+
 ## Authoring manual
 
 The authoring vocabulary lives in `README.md` (root) — it is the package README, so npm renders it on
