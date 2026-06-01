@@ -101,7 +101,7 @@ flatten rules inert, so the two paths coexist). `HolistiQsDeck.exportPDF()` open
 programmatically. `test/e2e/print.spec.ts` is the regression guard.
 
 **Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
-`<div class="reveal"><div class="slides">`. Compose documented classes (see `MANUAL.md`). Leave
+`<div class="reveal"><div class="slides">`. Compose documented classes (see `README.md`). Leave
 `<div class="pages"></div>` empty — the page-number plugin fills it on `ready`. Canonical examples:
 `examples/sample-deck/index.html` (22 archetypes), `examples/components/index.html` (primitives
 showcase, no local CSS), and `styleguide/index.html` — all also serve as e2e fixtures.
@@ -112,19 +112,23 @@ Published to **public npm** as `@holistiqs/deck` and consumed via **jsDelivr**
 (`cdn.jsdelivr.net/npm/@holistiqs/deck@<ver>/dist/…`) — consumers only ever use a CDN URL. Release is
 `.github/workflows/release.yml` (`workflow_dispatch`): `PaulHatch/semantic-version@v6` computes the
 version from commit messages (`MAJOR`/`MINOR` markers; else patch), builds, runs all tests, publishes
-to npm, tags + creates a GitHub Release, then verifies the jsDelivr URL is live. **Requires** a repo
-secret `NPM_TOKEN` and a public `@holistiqs` npm org (owner setup). `ci.yml` runs lint/typecheck/
-build/unit/e2e on push+PR. No GitHub Pages: the machine-readable manual is bundled and served from
-the CDN, so a separate hosted docs site isn't needed; preview the example decks locally with
-`pnpm dev`.
+to npm, tags + creates a GitHub Release, then verifies the jsDelivr URL is live. The release also
+stamps `@VERSION` in the root `README.md` in place just before `npm publish` (so the npm page /
+jsDelivr `README.md` show pinned CDN URLs) — this is **not** in `build:docs`, so `pnpm build` never
+dirties the committed README. **Requires** a repo secret `NPM_TOKEN` and a public `@holistiqs` npm org
+(owner setup). `ci.yml` runs lint/typecheck/build/unit/e2e on push+PR. No GitHub Pages: the manual is
+the package README + bundled `manual.json`, served from the CDN, so a separate hosted docs site isn't
+needed; preview the example decks locally with `pnpm dev`.
 
 ## Authoring manual
 
-The authoring vocabulary is documented in `MANUAL.md` + `manual.json` (repo root). The `build:docs`
-step stamps the version and ships both into `dist/`, so they're published to npm and fetchable at
-`cdn.jsdelivr.net/npm/@holistiqs/deck@<ver>/dist/{MANUAL.md,manual.json}` — the entry point for an
-agent building slides in a consuming repo. `examples/components/index.html` is the components
-showcase (every primitive, **no local CSS**); keep it and the manual in sync when adding classes.
+The authoring vocabulary lives in `README.md` (root) — it is the package README, so npm renders it on
+the package page and jsDelivr serves it at `cdn.jsdelivr.net/npm/@holistiqs/deck@<ver>/README.md`; the
+machine-readable index is `manual.json` (root), stamped by `build:docs` into
+`dist/manual.json`. Together they are the entry point for an agent building slides in a consuming repo.
+`README.md` carries `@VERSION` placeholders (pinned at release, see above). `examples/components/index.html`
+is the components showcase (every primitive, **no local CSS**); keep it and the manual in sync when
+adding classes.
 
 ## Conventions
 

@@ -35,6 +35,12 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
 
+      # README.md is the published manual (npm page + jsDelivr /README.md). Pin
+      # its @VERSION CDN snippets to this release. In-place here, not in
+      # build:docs, so `pnpm build` never dirties the committed README.
+      - name: Stamp README version
+        run: node -e "const fs=require('fs'),v=require('./package.json').version;fs.writeFileSync('README.md',fs.readFileSync('README.md','utf8').replaceAll('@VERSION','@'+v))"
+
       - name: Publish to npm
         run: npm publish
         env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
