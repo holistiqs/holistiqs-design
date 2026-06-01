@@ -85,6 +85,21 @@ If you ever re-lift the verbatim CSS, this file must stay. `test/e2e/layout.spec
 guard (it asserts the active slide is an absolute, on-screen, 1920×1080 border-box canvas with
 96/80 px padding and left-aligned content).
 
+**PDF / print export** also lives in `reveal-integration.css` (an `@media print` block) plus one
+line in `src/ts/index.ts`. reveal's stock print stylesheet turns *any* print into a black-on-white
+handout (white page, black headings, resized fonts) — but **every** rule in it is gated on
+`html:not(.print-pdf)`. So `init()` adds `print-pdf` to `<html>` (no screen effect; all reveal
+`print-pdf` selectors are inside that one print block) which switches the whole hijack off, and the
+`@media print` block then owns the page with no cascade-layer / `!important` fight against reveal. It
+flattens reveal's scaled, transformed stage into a normal-flow column of dark 1920×1080 pages, one
+per slide (`@page { size:1920px 1080px; margin:0 }`, `break-after:page`, `:last-of-type` no break to
+avoid a trailing blank), restores the flex column in print (the screen rule is `@media screen` only),
+and sets `print-color-adjust:exact` so the dark surfaces print without the dialog's "Background
+graphics" checkbox. Plain `Ctrl+P → Save as PDF` thus yields the deck verbatim with selectable vector
+text; reveal's native `?print-pdf` path still works (its `.pdf-page` wrapping makes the `> section.slide`
+flatten rules inert, so the two paths coexist). `HolistiQsDeck.exportPDF()` opens the print dialog
+programmatically. `test/e2e/print.spec.ts` is the regression guard.
+
 **Authoring a slide:** `<section class="slide pad bg-mesh">…</section>` inside
 `<div class="reveal"><div class="slides">`. Compose documented classes (see `MANUAL.md`). Leave
 `<div class="pages"></div>` empty — the page-number plugin fills it on `ready`. Canonical examples:

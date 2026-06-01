@@ -52,3 +52,136 @@
 .reveal-viewport {
   background: var(--background);
 }
+
+/* ------------------------------------------------------------------
+   PRINT / PDF EXPORT
+   ------------------------------------------------------------------
+   Goal: printing a deck (browser Ctrl+P *or* reveal's ?print-pdf) yields a
+   PDF identical to the screen — dark background, brand colours, one
+   1920x1080 slide per page, with SELECTABLE (vector) text and a small file
+   (no rasterisation).
+
+   reveal ships a "document mode" print stylesheet that turns the deck into a
+   black-on-white handout (white page, black headings, resized fonts). EVERY
+   rule in it is gated on `html:not(.print-pdf)`. `HolistiQsDeck.init()` adds
+   `print-pdf` to <html>, so that whole block switches off and NONE of
+   reveal's @media print rules apply — these rules then own print outright,
+   with no cascade-layer / !important fight against reveal. (The class has no
+   screen effect: every reveal `print-pdf` selector lives inside that one
+   negated print block.)
+
+   Two print paths, kept disjoint by selector structure:
+   • Plain Ctrl+P — slides are direct children of `.slides`. The
+     `.slides > section.slide` rules below flatten reveal's scaled, fixed,
+     transformed stage into a normal-flow column of 1920x1080 pages.
+   • ?print-pdf  — reveal's JS wraps each slide in a `.pdf-page` box and
+     injects its own @page sizing, so sections are no longer direct children
+     of `.slides`: the `>` flatten rules don't fire and reveal owns the page
+     geometry. Only the colour / print-color-adjust / .step-num rules apply,
+     on top of reveal's layout.
+   ------------------------------------------------------------------ */
+@media print {
+  /* Print the designed dark surfaces exactly — without the print dialog's
+     "Background graphics" checkbox. Pseudo-elements carry the ambient
+     bg-mesh / bg-dots / cover-glow washes, so include ::before/::after. */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* One physical page == one slide canvas. reveal injects the same @page in
+     ?print-pdf mode; declaring it here makes plain Ctrl+P paginate identically. */
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: var(--background);
+  }
+
+  /* Undo reveal's scaled, fixed-size, overflow-hidden, transformed stage so
+     the slides lay out in normal document flow. `!important` is only needed
+     to beat reveal's INLINE transform / left / top on `.slides` — no reveal
+     @media print rules are live, so there is nothing else to outrank. */
+  .reveal,
+  .reveal-viewport,
+  .reveal .slides {
+    position: static !important;
+    width: 1920px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible !important;
+    transform: none !important;
+    zoom: 1 !important;
+    left: auto !important;
+    top: auto !important;
+    perspective: none !important;
+    background: var(--background);
+  }
+
+  /* Plain Ctrl+P path: each top-level slide becomes one full page. The flex
+     column is restored (the screen rule above is @media screen only) so
+     `.slide-body` still centres vertically as on screen. In ?print-pdf mode
+     sections live inside `.pdf-page`, so this `>` rule is inert there. */
+  .reveal .slides > section.slide,
+  .reveal .slides > section.slide:not(.present) {
+    display: flex !important;
+    flex-direction: column;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 1920px;
+    height: 1080px;
+    margin: 0;
+    transform: none !important;
+    /* reveal makes non-current slides `opacity:0` (+ off-axis transforms) for
+       its transitions; without this every page but the first prints as a blank
+       (transparent → dark body shows through) black canvas. Force them opaque
+       and visible so all N slides print. */
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+  }
+
+  /* Flatten step reveals: a static PDF shows the slide's final state, so make
+     every fragment visible (reveal hides un-revealed fragments at opacity:0). */
+  .reveal .slides > section.slide .fragment {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  /* No trailing blank page: the last slide must not force another break. */
+  .reveal .slides > section.slide:last-of-type {
+    break-after: avoid;
+  }
+
+  /* On-screen chrome that must never print. */
+  .reveal .controls,
+  .reveal .progress,
+  .reveal .backgrounds,
+  .reveal .slide-number,
+  .reveal .speaker-notes {
+    display: none !important;
+  }
+
+  /* The giant step numeral uses background-clip:text + transparent fill;
+     gradient-clipped text can fail to paint in print. Fall back to a solid
+     teal fill so it always reads (matches `.step-num.solid`). */
+  .step-num {
+    -webkit-text-stroke: 0;
+    color: var(--primary);
+    background: none;
+  }
+}
