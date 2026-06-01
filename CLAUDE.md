@@ -61,7 +61,11 @@ bundled — it's a decoupled icon provider).
 `@layer holistiqs`) into one `dist/holistiqs-deck.css`, declared `@layer reveal, holistiqs;`. Theme
 order: `tokens.css` → `components.css` → `layout.css` → `reveal-integration.css`. Override model: a
 consumer's own (unlayered) stylesheet beats everything, and any design token can be overridden by
-redeclaring its CSS custom property. The e2e `override.spec.ts` guards this contract.
+redeclaring its CSS custom property. The e2e `override.spec.ts` guards this contract. The bundle is
+**minified** via `esbuild.transformSync(…, { loader: 'css', minify: true })` before writing (strips
+comments/whitespace, shortens values; esbuild never renames selectors or `--custom-property` names,
+so the override contract and `@layer` order are preserved). **Source (`src/css/*`) stays verbatim** —
+only the dist output is minified, so `tokens.test.mjs` (reads `src/css/tokens.css`) is unaffected.
 
 **`src/css/{tokens,components,layout}.css` are lifted VERBATIM** from the design handoff
 (`.design-source/…/design_handoff_revealjs_deck/`, which is gitignored — fetch it from the
