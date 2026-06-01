@@ -8,6 +8,12 @@
     "lucide": "https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"
   },
   "init": { "global": "HolistiQsDeck", "call": "HolistiQsDeck.init(opts?)", "returns": "Reveal instance", "options": ["reveal", "plugins", "lucide"] },
+  "pdfExport": {
+    "how": "Ctrl/Cmd+P then Save as PDF (default margins).",
+    "programmatic": "HolistiQsDeck.exportPDF() opens the same print dialog.",
+    "result": "Deck verbatim: dark background, brand colours, one 1920x1080 slide per page, selectable vector text, small file (no screenshots).",
+    "notes": "No ?print-pdf URL param needed — init() switches off reveal's white-handout print mode and the theme ships the dark print layout."
+  },
   "slideModel": {
     "canvas": "1920x1080",
     "wrapper": "<div class=\"reveal\"><div class=\"slides\"> … </div></div>",

@@ -36,7 +36,13 @@ inside reveal's wrapper, init. No build step, no local CSS.
 `HolistiQsDeck.init(opts?)` returns the reveal instance. `opts`: `reveal` (merged over
 brand defaults), `plugins` (extra reveal plugins), `lucide` (default `true`).
 
-Navigation: arrows / space, `Esc` = overview grid, `S` = speaker notes, `?print-pdf` = PDF.
+Navigation: arrows / space, `Esc` = overview grid, `S` = speaker notes.
+
+**Export to PDF.** Just **Ctrl/Cmd+P → Save as PDF** (default margins). The output is
+the deck verbatim — dark background, brand colours, one 1920 × 1080 slide per page — with
+**selectable (vector) text** and a small file (no screenshots). No `?print-pdf` URL param
+needed; `init()` already switches off reveal's white-handout print mode. `HolistiQsDeck.exportPDF()`
+opens the same print dialog programmatically (e.g. from a button).
 
 ## 2. The slide model
 

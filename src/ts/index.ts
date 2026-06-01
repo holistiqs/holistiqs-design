@@ -25,6 +25,14 @@ const DEFAULTS = {
 };
 
 export function init(options: InitOptions = {}) {
+  // reveal's stock print stylesheet (white page, black headings, resized
+  // fonts) is gated entirely on `html:not(.print-pdf)`. Add the class so plain
+  // Ctrl+P keeps the dark, designed deck and our @media print layout
+  // (reveal-integration.css) owns the page. No screen effect — every reveal
+  // `print-pdf` rule lives inside that one print block. reveal's own
+  // ?print-pdf export sets the same class, so this is idempotent there.
+  document.documentElement.classList.add('print-pdf');
+
   const deck = new Reveal({
     ...DEFAULTS,
     ...(options.reveal ?? {}),
@@ -34,4 +42,15 @@ export function init(options: InitOptions = {}) {
     if (options.lucide !== false && window.lucide) window.lucide.createIcons();
   });
   return deck;
+}
+
+/**
+ * Open the browser's print dialog to export the deck as PDF. With the brand
+ * print CSS in place this produces a dark, vector (selectable-text),
+ * one-slide-per-page PDF — choose "Save as PDF" and keep margins at default.
+ * Provided so a deck can wire a button / agent action to PDF export without
+ * the consumer knowing the underlying mechanism.
+ */
+export function exportPDF() {
+  window.print();
 }
